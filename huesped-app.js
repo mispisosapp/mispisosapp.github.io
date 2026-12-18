@@ -548,9 +548,10 @@ function validar() {
   const mayor18 = !vacio('fecha_nacimiento') && !errores.fecha_nacimiento && edad(b.fecha_nacimiento, estado.entrada) >= 18;
   // Con número de documento, a cualquier edad, hace falta el tipo y, si es
   // DNI o NIE, el soporte (como guardar_viajero_enlace y la app).
-  const conNumero = !vacio('documento');
+  // Solo puntos o guiones no es un número (17/12).
+  const conNumero = String(b.documento || '').replace(/[\s.-]/g, '') !== '';
   if ((mayor18 || conNumero) && vacio('tipo_documento')) errores.tipo_documento = x.obligatorio;
-  if (mayor18 && vacio('documento')) errores.documento = x.obligatorio;
+  if (mayor18 && !conNumero) errores.documento = x.obligatorio;
   // Los topes de SES (6/11): lo que no cabe, la sede lo rechaza.
   if (conNumero && b.documento.replace(/[\s.-]/g, '').length > 15) {
     errores.documento = x.largo(15);
